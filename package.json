@@ -1,0 +1,144 @@
+{
+	"name": "ensemble-remote-ssh",
+	"displayName": "Ensemble Remote - SSH",
+	"description": "Connect to remote Linux/macOS hosts over SSH using Ensemble's own server.",
+	"version": "0.1.0",
+	"publisher": "Sotdo",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Sotdo/ensemble-remote-ssh.git"
+	},
+	"engines": {
+		"vscode": "^1.82.0"
+	},
+	"extensionKind": [
+		"ui"
+	],
+	"capabilities": {
+		"untrustedWorkspaces": {
+			"supported": true
+		},
+		"virtualWorkspaces": false
+	},
+	"enabledApiProposals": [
+		"resolvers",
+		"tunnels"
+	],
+	"activationEvents": [
+		"onResolveRemoteAuthority:ensemble-ssh",
+		"onCommand:ensemble-remote-ssh.connect",
+		"onCommand:ensemble-remote-ssh.connectCurrentWindow",
+		"onCommand:ensemble-remote-ssh.restartServer",
+		"onCommand:ensemble-remote-ssh.showLog"
+	],
+	"main": "./dist/extension.js",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"build": "node esbuild.mjs",
+		"test": "node --experimental-strip-types --test test/sshConfig.test.ts",
+		"package": "pnpm run typecheck && pnpm run build && node scripts/package-vsix.mjs"
+	},
+	"contributes": {
+		"resourceLabelFormatters": [
+			{
+				"scheme": "vscode-remote",
+				"authority": "ensemble-ssh+*",
+				"formatting": {
+					"label": "${path}",
+					"separator": "/",
+					"tildify": true,
+					"workspaceSuffix": "SSH",
+					"workspaceTooltip": "Remote SSH host"
+				}
+			}
+		],
+		"commands": [
+			{
+				"command": "ensemble-remote-ssh.connect",
+				"title": "Connect to Host...",
+				"category": "Ensemble SSH"
+			},
+			{
+				"command": "ensemble-remote-ssh.connectCurrentWindow",
+				"title": "Connect Current Window to Host...",
+				"category": "Ensemble SSH"
+			},
+			{
+				"command": "ensemble-remote-ssh.restartServer",
+				"title": "Restart Remote Server",
+				"category": "Ensemble SSH"
+			},
+			{
+				"command": "ensemble-remote-ssh.showLog",
+				"title": "Show Log",
+				"category": "Ensemble SSH"
+			}
+		],
+		"menus": {
+			"statusBar/remoteIndicator": [
+				{
+					"command": "ensemble-remote-ssh.connect",
+					"when": "!remoteName && !virtualWorkspace",
+					"group": "remote_10_ensemble_ssh@1"
+				},
+				{
+					"command": "ensemble-remote-ssh.connectCurrentWindow",
+					"when": "!remoteName && !virtualWorkspace",
+					"group": "remote_10_ensemble_ssh@2"
+				},
+				{
+					"command": "ensemble-remote-ssh.connect",
+					"when": "remoteName == ensemble-ssh",
+					"group": "remote_10_ensemble_ssh_open@1"
+				},
+				{
+					"command": "ensemble-remote-ssh.restartServer",
+					"when": "remoteName == ensemble-ssh",
+					"group": "remote_10_ensemble_ssh_open@2"
+				},
+				{
+					"command": "ensemble-remote-ssh.showLog",
+					"when": "remoteName == ensemble-ssh",
+					"group": "remote_10_ensemble_ssh_open@3"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "ensemble-remote-ssh.restartServer",
+					"when": "remoteName == ensemble-ssh"
+				},
+				{
+					"command": "ensemble-remote-ssh.showLog",
+					"when": "remoteName == ensemble-ssh"
+				}
+			]
+		},
+		"configuration": {
+			"title": "Ensemble Remote - SSH",
+			"properties": {
+				"ensembleRemoteSsh.defaultServerCommand": {
+					"type": "string",
+					"default": "",
+					"description": "Default command that starts Ensemble's server-main.js on remote hosts. Falls back to testresolver.sshServerCommand when unset."
+				},
+				"ensembleRemoteSsh.hosts": {
+					"type": "object",
+					"default": {},
+					"description": "Per-host overrides keyed by SSH host or alias ({ serverCommand?: string, trusted?: boolean })."
+				},
+				"ensembleRemoteSsh.trusted": {
+					"type": "boolean",
+					"default": true,
+					"description": "Report remote SSH workspaces as trusted so Agent Sessions worktree switches stay in-place without reloading."
+				}
+			}
+		}
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.0",
+		"@types/vscode": "^1.82.0",
+		"esbuild": "^0.25.0",
+		"typescript": "^5.8.0"
+	}
+}

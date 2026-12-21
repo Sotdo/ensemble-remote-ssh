@@ -1,0 +1,17 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"target": "ES2022",
+		"module": "CommonJS",
+		"moduleResolution": "Node",
+		"types": [
+			"node"
+		],
+		"noEmit": true,
+		"skipLibCheck": true
+	},
+	"include": [
+		"src/**/*",
+		"types/*.d.ts"
+	]
+}
